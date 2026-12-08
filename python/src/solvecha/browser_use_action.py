@@ -21,10 +21,26 @@ FIND_CHALLENGE = """(() => {
     return r.width > 50 && r.height > 50 ? JSON.stringify({x: r.x, y: r.y, width: r.width, height: r.height}) : null;
 })()"""
 
+# Browser Use 1.0 actions get no browser access, so the agent saves the image. A full-page
+# screenshot gives wrong tile numbers: the solver needs the challenge window alone.
+SAVE_CHALLENGE_HELP = """Solve the reCAPTCHA v2 image challenge that is open in the browser. Send only the challenge \
+window, never the whole page: the tile numbers depend on it. Save it with this Python code and pass the printed path:
+
+import base64, os
+box = js('const r = document.querySelector("iframe[src*=bframe]").getBoundingClientRect(); return {x: r.x, y: r.y, width: r.width, height: r.height, scale: 1}')
+open('challenge.png', 'wb').write(base64.b64decode(cdp('Page.captureScreenshot', format='png', clip=box)['data']))
+print(os.path.abspath('challenge.png'))
+
+Also pass the instruction text (e.g. 'Select all images with buses') and the grid ('3x3' or '4x4'). Returns the tile \
+numbers to click, counted from 1, left to right, top to bottom, and a job id. Click those tiles. When clicked tiles fade \
+and new images appear, or a new challenge opens, save a new image and call this action again before you press Verify."""
+
 RESULT_TEXT = "Click tiles {tiles} ({positions}), then press Verify. job_id={job_id}"
 
 
 def _result_text(result: Any) -> str:
+    if not result.tiles:
+        return f"No tile matches. Press Skip (or Verify if there is no Skip button). job_id={result.job_id}"
     return RESULT_TEXT.format(tiles=result.tiles, positions="; ".join(result.positions), job_id=result.job_id)
 
 
@@ -38,13 +54,7 @@ def register(client: AsyncSolvecha, tools: Optional[Any] = None) -> Any:
 def _register_1x(client: AsyncSolvecha, tools: Any) -> Any:
     """Browser Use 1.0: the agent drives the browser in Python and takes the screenshot itself."""
 
-    @tools.action(
-        "Solve the reCAPTCHA v2 image challenge that is open in the browser. First save a screenshot: "
-        "screenshot() returns its file path; a screenshot cropped to the challenge iframe "
-        "(iframe[src*='recaptcha'][src*='bframe']) works best. Pass that absolute path, the instruction text "
-        "(e.g. 'Select all images with buses') and the grid ('3x3' or '4x4'). Returns the tile numbers to click, "
-        "counted from 1, left to right, top to bottom, and a job id."
-    )
+    @tools.action(SAVE_CHALLENGE_HELP)
     async def solve_recaptcha_image(task: str, grid: str, image_path: str) -> ActionResult:
         path = Path(image_path).expanduser()
         if not path.is_file():

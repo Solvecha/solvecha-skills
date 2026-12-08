@@ -57,6 +57,14 @@ def async_client():
     return AsyncSolvecha(KEY, http=httpx.AsyncClient(transport=httpx.MockTransport(FakeAPI())), poll_interval=0)
 
 
+async def test_browser_use_empty_answer_says_skip(tmp_path):
+    pytest.importorskip("browser_use")
+    from solvecha.browser_use_action import _result_text
+    from solvecha.results import GridResult
+
+    assert _result_text(GridResult(job_id="j", grid="3x3", answer=[False] * 9)).startswith("No tile matches. Press Skip")
+
+
 def browser_use_1x():
     pytest.importorskip("browser_use")
     from solvecha.browser_use_action import BrowserSession
@@ -81,5 +89,6 @@ async def test_browser_use_1x_action_solves_a_saved_screenshot(tmp_path):
     shot.write_bytes(base64.b64decode(PNG))
     out = await tool.function(task="Select all images with buses", grid="3x3", image_path=str(shot))
     assert out.extracted_content.startswith("Click tiles [2, 4, 5]")
+    assert "iframe[src*=bframe]" in tool.description
     missing = await tool.function(task="t", grid="3x3", image_path=str(tmp_path / "nope.png"))
     assert "No image file" in missing.error
