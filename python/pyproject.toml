@@ -16,7 +16,7 @@ openai = ["openai-agents"]
 langchain = ["langchain-core"]
 crewai = ["crewai"]
 llamaindex = ["llama-index-core"]
-browser-use = ["browser-use"]
+browser-use = ["browser-use<1"]
 test = ["pytest", "pytest-asyncio"]
 
 [project.urls]
