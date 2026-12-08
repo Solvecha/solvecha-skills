@@ -45,11 +45,11 @@ from browser_use import Agent, Browser, ChatBrowserUse
 from solvecha import AsyncSolvecha
 from solvecha.tools import browser_use_tools
 
-tools = browser_use_tools(AsyncSolvecha())   # adds the action solve_recaptcha_in_tab
-agent = Agent(task="...", llm=ChatBrowserUse(), browser=Browser(), tools=tools)
+tools = browser_use_tools(AsyncSolvecha())   # adds the reCAPTCHA action
+agent = Agent(task="...", llm=ChatBrowserUse(), browser=Browser("chromium"), tools=tools)
 ```
 
-The action crops the screenshot to the reCAPTCHA challenge window and returns the tiles to click. It needs Browser Use 0.x (`browser-use<1`): 1.0 no longer passes the browser session to custom actions.
+With Browser Use 1.0 the agent saves a screenshot of the challenge and passes its path to the action `solve_recaptcha_image`. With 0.x the action is `solve_recaptcha_in_tab`: it crops the screenshot to the reCAPTCHA challenge window itself. Both return the tiles to click. Cloud browsers of Browser Use 1.0 solve captchas on their own; the action helps with a local browser (`Browser('chromium')` or `Browser('chrome')`).
 
 ## Or use MCP
 

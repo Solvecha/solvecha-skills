@@ -176,10 +176,11 @@ def llamaindex_tools(client: Solvecha) -> list:
 
 
 def browser_use_tools(client: AsyncSolvecha, tools: Optional[Any] = None) -> Any:
-    """Add a "solve the reCAPTCHA in the current tab" action to a Browser Use ``Tools`` object.
+    """Add a reCAPTCHA action to a Browser Use ``Tools`` object.
 
-    The action screenshots the reCAPTCHA challenge window (or the whole viewport when
-    none is found), solves it and returns the tiles to click. The agent clicks them.
+    Browser Use 1.0: ``solve_recaptcha_image`` takes the path of a screenshot the agent
+    saved. Browser Use 0.x: ``solve_recaptcha_in_tab`` screenshots the challenge window
+    (or the whole viewport when none is found) itself. Both return the tiles to click.
     """
     from .browser_use_action import register
 

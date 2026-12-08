@@ -53,8 +53,33 @@ def test_openai_agents():
     assert set(schema["required"]) == {"task", "grid", "image"}
 
 
-async def test_browser_use_action_is_registered():
+def async_client():
+    return AsyncSolvecha(KEY, http=httpx.AsyncClient(transport=httpx.MockTransport(FakeAPI())), poll_interval=0)
+
+
+def browser_use_1x():
     pytest.importorskip("browser_use")
-    client = AsyncSolvecha(KEY, http=httpx.AsyncClient(transport=httpx.MockTransport(FakeAPI())), poll_interval=0)
-    tools = browser_use_tools(client)
+    from solvecha.browser_use_action import BrowserSession
+
+    return BrowserSession is None
+
+
+async def test_browser_use_0x_action_is_registered():
+    if browser_use_1x():
+        pytest.skip("Browser Use 1.0 is installed")
+    tools = browser_use_tools(async_client())
     assert "solve_recaptcha_in_tab" in tools.registry.registry.actions
+
+
+async def test_browser_use_1x_action_solves_a_saved_screenshot(tmp_path):
+    if not browser_use_1x():
+        pytest.skip("Browser Use 0.x is installed")
+    tools = browser_use_tools(async_client())
+    tool = next(t for t in tools.functions if t.name == "solve_recaptcha_image")
+    assert set(tool.function_schema.json_schema["required"]) == {"task", "grid", "image_path"}
+    shot = tmp_path / "shot.png"
+    shot.write_bytes(base64.b64decode(PNG))
+    out = await tool.function(task="Select all images with buses", grid="3x3", image_path=str(shot))
+    assert out.extracted_content.startswith("Click tiles [2, 4, 5]")
+    missing = await tool.function(task="t", grid="3x3", image_path=str(tmp_path / "nope.png"))
+    assert "No image file" in missing.error
