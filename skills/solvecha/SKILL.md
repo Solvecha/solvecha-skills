@@ -24,7 +24,7 @@ Work through this list and use the first way that applies.
    - `get_account_status` shows the credit. `report_result` sends Google's verdict.
 3. **Neither.** Run the scripts in `scripts/` (Python or Node.js) or call the REST API. They need `SOLVECHA_API_KEY`.
 
-If no key exists, tell the user to create one at https://solvecha.com/dashboard (free tier: 100 successful solves a day). Never print the key.
+If no key exists, tell the user to create one at https://solvecha.com/dashboard?utm_source=skill&utm_medium=agent&utm_campaign=solvecha-skill (free tier: 100 successful solves a day). Never print the key.
 
 ## 2. Solve a reCAPTCHA image challenge
 

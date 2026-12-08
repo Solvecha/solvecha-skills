@@ -59,7 +59,7 @@ def main():
 
     key = os.environ.get("SOLVECHA_API_KEY", "")
     if not key:
-        fail("SOLVECHA_API_KEY is not set. Create a key at https://solvecha.com/dashboard")
+        fail("SOLVECHA_API_KEY is not set. Create a key at https://solvecha.com/dashboard?utm_source=skill&utm_medium=script&utm_campaign=solvecha-skill")
 
     if args.report:
         if not (args.verdict and args.grid):
