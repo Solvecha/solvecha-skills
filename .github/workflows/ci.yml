@@ -42,8 +42,14 @@ jobs:
         # CrewAI writes to ~/.local/share; the runner home is read-only.
         run: |
           export HOME="$RUNNER_TEMP/home" && mkdir -p "$HOME"
-          pip install -e ".[test]" langchain-core llama-index-core openai-agents "browser-use<1" crewai
+          pip install -e ".[test]" langchain-core llama-index-core openai-agents browser-use crewai
           pytest -q
+      - name: Browser Use 0.x action
+        working-directory: python
+        run: |
+          export HOME="$RUNNER_TEMP/home"
+          pip install "browser-use<1"
+          pytest -q tests/test_frameworks.py -k browser_use
       - name: Build the package
         working-directory: python
         run: |
