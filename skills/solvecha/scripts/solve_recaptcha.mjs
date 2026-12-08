@@ -24,7 +24,7 @@ const { values } = parseArgs({
 });
 const key = process.env.SOLVECHA_API_KEY;
 const fail = (message) => { console.error(JSON.stringify({ error: message })); process.exit(1); };
-if (!key) fail("SOLVECHA_API_KEY is not set. Create a key at https://solvecha.com/dashboard");
+if (!key) fail("SOLVECHA_API_KEY is not set. Create a key at https://solvecha.com/dashboard?utm_source=skill&utm_medium=script&utm_campaign=solvecha-skill");
 
 async function call(method, path, body) {
   const response = await fetch(API + path, {

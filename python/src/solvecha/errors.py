@@ -1,13 +1,13 @@
 from __future__ import annotations
 
-KEY_HELP = "Create a key at https://solvecha.com/dashboard and set SOLVECHA_API_KEY."
+KEY_HELP = "Create a key at https://solvecha.com/dashboard?utm_source=pypi&utm_medium=error&utm_campaign=solvecha-python and set SOLVECHA_API_KEY."
 
 _ADVICE = {
     9: "Temporary error, or the image could not be solved. Retry once with a fresh image. You are not charged.",
     10: "Invalid request. Check the task text, the grid and the images.",
     11: "Rate limit reached. Wait 10 to 60 seconds and try again.",
     15: "The API key is missing or wrong. " + KEY_HELP,
-    16: "Out of credit. Top up the balance or pick a plan at https://solvecha.com/dashboard. Do not retry.",
+    16: "Out of credit. Top up the balance or pick a plan at https://solvecha.com/pricing?utm_source=pypi&utm_medium=error&utm_campaign=out-of-credit. Do not retry.",
 }
 
 

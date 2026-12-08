@@ -49,7 +49,7 @@ tools = browser_use_tools(AsyncSolvecha())   # adds the action solve_recaptcha_i
 agent = Agent(task="...", llm=ChatBrowserUse(), browser=Browser(), tools=tools)
 ```
 
-The action crops the screenshot to the reCAPTCHA challenge window and returns the tiles to click.
+The action crops the screenshot to the reCAPTCHA challenge window and returns the tiles to click. It needs Browser Use 0.x (`browser-use<1`): 1.0 no longer passes the browser session to custom actions.
 
 ## Or use MCP
 
