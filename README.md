@@ -1,4 +1,6 @@
 # Solvecha for AI agents
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-solvecha-solvecha-skills-49397402/badge.svg)](https://www.tensorblock.co/mcp/servers/github-solvecha-solvecha-skills-49397402)
+
 
 Skills and framework tools for [Solvecha](https://solvecha.com/?utm_source=github&utm_medium=readme&utm_campaign=solvecha-skills), a captcha solving API (reCAPTCHA image grids, text captchas, GeeTest sliders, FunCAPTCHA).
 
