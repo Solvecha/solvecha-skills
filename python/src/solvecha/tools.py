@@ -14,6 +14,7 @@ import json
 from typing import Any, Callable, Dict, List, Optional
 
 from .client import AsyncSolvecha, Solvecha
+from .core import CHECK_MARK_RULE
 from .errors import SolvechaError
 
 Func = Callable[..., Dict[str, Any]]
@@ -23,7 +24,8 @@ TOOL_SPECS: List[Dict[str, Any]] = [
         "name": "solve_recaptcha_grid",
         "description": (
             "Solve a reCAPTCHA v2 image challenge from a picture of the grid. Returns selected_tiles: the tiles "
-            "to click, counted from 1, left to right, top to bottom. Costs one credit per successful solve."
+            "to click, counted from 1, left to right, top to bottom. Costs one credit per successful solve. "
+            + CHECK_MARK_RULE
         ),
         "parameters": {
             "type": "object",
@@ -82,6 +84,7 @@ def functions(client: Solvecha) -> Dict[str, Func]:
     @_guard
     def solve_recaptcha_grid(task: str, grid: str, image: str) -> Dict[str, Any]:
         """Solve a reCAPTCHA v2 image challenge. Returns selected_tiles: tiles to click, counted from 1, left to right, top to bottom.
+        A blue check mark means the tile is already selected: never send a picture that shows your own clicks, and never click a selected tile again, because a second click unselects it.
 
         Args:
             task: The instruction text, e.g. 'Select all images with buses'.
