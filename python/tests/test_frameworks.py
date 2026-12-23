@@ -6,9 +6,12 @@ import httpx
 import pytest
 
 from solvecha import AsyncSolvecha, Solvecha
+from solvecha.core import CHECK_MARK_RULE
 from solvecha.tools import (
+    TOOL_SPECS,
     browser_use_tools,
     crewai_tools,
+    functions,
     langchain_tools,
     llamaindex_tools,
     openai_agents_tools,
@@ -20,10 +23,17 @@ def make():
     return Solvecha(KEY, http=httpx.Client(transport=httpx.MockTransport(FakeAPI())), poll_interval=0)
 
 
+def test_check_mark_rule_is_in_the_grid_tool():
+    spec = next(s for s in TOOL_SPECS if s["name"] == "solve_recaptcha_grid")
+    assert CHECK_MARK_RULE in spec["description"]
+    assert CHECK_MARK_RULE in functions(make())["solve_recaptcha_grid"].__doc__
+
+
 def test_langchain():
     pytest.importorskip("langchain_core")
     tools = {t.name: t for t in langchain_tools(make())}
     assert set(tools) == {"solve_recaptcha_grid", "solve_text_captcha", "get_account_status", "report_result"}
+    assert CHECK_MARK_RULE in tools["solve_recaptcha_grid"].description
     out = tools["solve_recaptcha_grid"].invoke({"task": "t", "grid": "3x3", "image": PNG})
     assert out["selected_tiles"] == [2, 4, 5]
     assert tools["solve_recaptcha_grid"].args["grid"]["type"] == "string"
@@ -76,7 +86,7 @@ async def test_browser_use_0x_action_is_registered():
     if browser_use_1x():
         pytest.skip("Browser Use 1.0 is installed")
     tools = browser_use_tools(async_client())
-    assert "solve_recaptcha_in_tab" in tools.registry.registry.actions
+    assert CHECK_MARK_RULE in tools.registry.registry.actions["solve_recaptcha_in_tab"].description
 
 
 async def test_browser_use_1x_action_solves_a_saved_screenshot(tmp_path):
@@ -90,5 +100,6 @@ async def test_browser_use_1x_action_solves_a_saved_screenshot(tmp_path):
     out = await tool.function(task="Select all images with buses", grid="3x3", image_path=str(shot))
     assert out.extracted_content.startswith("Click tiles [2, 4, 5]")
     assert "iframe[src*=bframe]" in tool.description
+    assert CHECK_MARK_RULE in tool.description
     missing = await tool.function(task="t", grid="3x3", image_path=str(tmp_path / "nope.png"))
     assert "No image file" in missing.error

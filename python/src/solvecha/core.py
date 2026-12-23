@@ -9,6 +9,11 @@ from .errors import SolvechaError, error_for
 
 DEFAULT_BASE_URL = "https://api.solvecha.com"
 GRIDS = ("3x3", "4x4", "1x1")
+# Part of every reCAPTCHA tool description: an agent that solves its own clicks again unselects the right tiles.
+CHECK_MARK_RULE = (
+    "A blue check mark means the tile is already selected: never send a picture that shows your own clicks, "
+    "and never click a selected tile again, because a second click unselects it."
+)
 Image = Union[str, bytes, "os.PathLike[str]"]
 
 

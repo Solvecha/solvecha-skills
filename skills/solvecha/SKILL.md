@@ -5,7 +5,7 @@ license: MIT
 compatibility: Needs a Solvecha API key in SOLVECHA_API_KEY and network access to api.solvecha.com. Works in Claude Code, Claude Desktop, OpenClaw and Hermes Agent.
 metadata:
   author: solvecha
-  version: "1.0"
+  version: "1.1"
   homepage: https://solvecha.com/docs/ai-agents
 ---
 
@@ -28,17 +28,23 @@ If no key exists, tell the user to create one at https://solvecha.com/dashboard?
 
 ## 2. Solve a reCAPTCHA image challenge
 
-1. Read the instruction text, for example "Select all images with buses".
-2. Take a screenshot of only the grid, or of the challenge window if you cannot crop. Note the layout: `3x3` or `4x4`.
-3. Solve it:
+If a browser you control can load extensions, prefer the extension (`references/extension-cdp.md`). It handles all these rounds itself.
+
+**Check-mark rule:** a blue round check mark on a tile means the tile is already selected. Never send a picture that shows your own clicks. Never click a selected tile again: a second click unselects it.
+
+1. Read the instruction text, for example "Select all images with buses". Note the layout: `3x3` or `4x4`.
+2. Take one picture of the grid **before you click anything**. Use the challenge window if you cannot crop to the grid.
+3. Solve that picture once:
    ```bash
    python3 scripts/solve_recaptcha.py --task "Select all images with buses" --grid 3x3 --image grid.png
    # or: node scripts/solve_recaptcha.mjs --task "..." --grid 3x3 --image grid.png
    ```
    The output is a JSON object with `selected_tiles` (counted from 1, left to right, top to bottom) and a `job_id`.
-4. Click those tiles. Some 3x3 challenges replace a clicked tile with a new picture. Screenshot each new tile and solve it again with `--grid 1x1`.
-5. Press Verify. If a new round appears, repeat from step 1.
-6. Send the verdict (free, optional): `python3 scripts/solve_recaptcha.py --report JOB_ID --verdict accepted --grid 3x3`.
+4. Click each tile in `selected_tiles` once. What comes next depends on the challenge:
+   - **4x4, or 3x3 where clicked tiles keep their picture:** press Verify (or Next / Skip) now. Do not solve the same picture again.
+   - **3x3 with "Click verify once there are none left":** clicked tiles fade out and new pictures fade in. Wait until the new pictures are fully shown (about 2 to 3 seconds). Then send only the new tiles, one `--image` per tile, with `--grid 1x1`. Here `selected_tiles` counts the pictures you sent, not the grid positions. Click the matches and repeat for the tiles that change. When `selected_tiles` is empty, press Verify.
+5. After every round, send the verdict for each `job_id` (expected, free): `python3 scripts/solve_recaptcha.py --report JOB_ID --verdict accepted --grid 3x3`. Use the `--grid` value of that solve. `accepted` means the challenge closed or a new round appeared. `rejected` means Google shows an error such as "Please try again".
+6. If a new round with new pictures appears, start again at step 1. If Google shows an error and the old picture with your check marks stays, do not solve it again: press the reload button to get a new challenge, then start again at step 1.
 
 ## 3. Other captcha types
 
@@ -57,7 +63,7 @@ Details: https://solvecha.com/docs/captcha-types/recaptcha and `references/api.m
 - Error `15`: wrong or missing key. Ask the user.
 - Error `16`: out of credit. Tell the user to top up. Do not retry.
 - Error `11`: rate limit. Wait 30 seconds.
-- Error `9`, or no answer in 45 seconds: retry once with a fresh screenshot.
+- Error `9`, or no answer in 45 seconds: retry once with a fresh screenshot that shows none of your own clicks.
 - If a challenge is rejected twice in a row, stop and report it. Do not loop.
 
 ## 5. Rules

@@ -15,6 +15,11 @@ const ERRORS = {
   15: "wrong or missing API key",
   16: "out of credit: ask the user to top up; do not retry",
 };
+// Printed to stderr after an answer. Agents that solve their own clicks again unselect the right tiles.
+const CLICK_HINT =
+  "Hint: click each tile once. 4x4: then press Verify (or Next / Skip) and do not solve the same picture again. " +
+  "A blue check mark means the tile is already selected: never send a picture that shows your own clicks, " +
+  "and never click a selected tile again, because a second click unselects it.";
 
 const { values } = parseArgs({
   options: {
@@ -52,6 +57,7 @@ while (Date.now() < deadline) {
   if ("data" in answer) {
     const tiles = answer.data.flatMap((picked, i) => (picked ? [i + 1] : []));
     console.log(JSON.stringify({ job_id: job.data, selected_tiles: tiles, answer: answer.data }));
+    console.error(CLICK_HINT);
     process.exit(0);
   }
   fail(`Solvecha error ${answer.error}: ${ERRORS[answer.error] ?? answer.message}`);

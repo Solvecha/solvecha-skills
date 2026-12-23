@@ -7,6 +7,7 @@ from typing import Any, Optional
 from browser_use import ActionResult, Tools
 
 from .client import AsyncSolvecha
+from .core import CHECK_MARK_RULE
 from .errors import SolvechaError
 
 try:  # Browser Use 0.x passes the browser session to actions; 1.0 removed it (the import raises).
@@ -33,7 +34,8 @@ print(os.path.abspath('challenge.png'))
 
 Also pass the instruction text (e.g. 'Select all images with buses') and the grid ('3x3' or '4x4'). Returns the tile \
 numbers to click, counted from 1, left to right, top to bottom, and a job id. Click those tiles. When clicked tiles fade \
-and new images appear, or a new challenge opens, save a new image and call this action again before you press Verify."""
+and new images appear, or a new challenge opens, save a new image and call this action again before you press Verify.
+""" + CHECK_MARK_RULE
 
 RESULT_TEXT = "Click tiles {tiles} ({positions}), then press Verify. job_id={job_id}"
 
@@ -75,7 +77,7 @@ def _register_0x(client: AsyncSolvecha, tools: Any) -> Any:
         description=(
             "Solve the reCAPTCHA v2 image challenge that is open in the current tab. Pass the instruction text "
             "(e.g. 'Select all images with buses') and the grid ('3x3' or '4x4'). Returns the tile numbers to click, "
-            "counted from 1, left to right, top to bottom, and a job id."
+            "counted from 1, left to right, top to bottom, and a job id. " + CHECK_MARK_RULE
         )
     )
     async def solve_recaptcha_in_tab(task: str, grid: str, browser_session: BrowserSession) -> ActionResult:

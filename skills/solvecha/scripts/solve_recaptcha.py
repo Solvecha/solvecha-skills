@@ -24,6 +24,13 @@ ERRORS = {
     16: "out of credit: ask the user to top up; do not retry",
 }
 
+# Printed to stderr after an answer. Agents that solve their own clicks again unselect the right tiles.
+CLICK_HINT = (
+    "Hint: click each tile once. 4x4: then press Verify (or Next / Skip) and do not solve the same picture again. "
+    "A blue check mark means the tile is already selected: never send a picture that shows your own clicks, "
+    "and never click a selected tile again, because a second click unselects it."
+)
+
 
 def call(method, path, key, body=None):
     data = json.dumps(body).encode() if body is not None else None
@@ -86,7 +93,8 @@ def main():
             continue
         if "data" in answer:
             tiles = [i + 1 for i, picked in enumerate(answer["data"]) if picked]
-            print(json.dumps({"job_id": job["data"], "selected_tiles": tiles, "answer": answer["data"]}))
+            print(json.dumps({"job_id": job["data"], "selected_tiles": tiles, "answer": answer["data"]}), flush=True)
+            print(CLICK_HINT, file=sys.stderr)
             return
         code = answer.get("error")
         fail(f"Solvecha error {code}: {ERRORS.get(code, answer.get('message'))}")
