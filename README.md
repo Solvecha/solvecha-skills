@@ -7,9 +7,11 @@ Skills and framework tools for [Solvecha](https://solvecha.com/?utm_source=githu
 | `skills/solvecha/` | Agent skill (`SKILL.md`, scripts in Python and Node.js, references). Works in Claude Code, Claude Desktop, OpenClaw and Hermes Agent. |
 | `python/` | `solvecha` Python package: API client and tools for OpenAI, LangChain, CrewAI, LlamaIndex and Browser Use. |
 
-The fastest way for most agents is the remote MCP server: `https://api.solvecha.com/mcp` (header `Authorization: Bearer <key>`). See https://solvecha.com/docs/ai-agents?utm_source=github&utm_medium=readme&utm_campaign=solvecha-skills.
-
 You need an API key from https://solvecha.com/dashboard?utm_source=github&utm_medium=readme&utm_campaign=solvecha-skills. The free tier has 100 successful solves a day. **Never commit a key.** The skill and the package read `SOLVECHA_API_KEY`.
+
+## MCP server
+
+The fastest way for most agents is the remote MCP server at `https://api.solvecha.com/mcp` (header `Authorization: Bearer <key>`). There is nothing to install. The setup for Claude Code, Claude Desktop, Cursor, Codex, VS Code and Windsurf and the tool list are in [solvecha-mcp](https://github.com/Solvecha/solvecha-mcp). All ways for agents: https://solvecha.com/docs/ai-agents?utm_source=github&utm_medium=readme&utm_campaign=solvecha-skills.
 
 ## Install the skill
 
