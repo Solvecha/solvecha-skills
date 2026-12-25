@@ -5,7 +5,7 @@ license: MIT
 compatibility: Needs a Solvecha API key in SOLVECHA_API_KEY and network access to api.solvecha.com. Works in Claude Code, Claude Desktop, OpenClaw and Hermes Agent.
 metadata:
   author: solvecha
-  version: "1.1"
+  version: "1.2"
   homepage: https://solvecha.com/docs/ai-agents
 ---
 
@@ -43,8 +43,8 @@ If a browser you control can load extensions, prefer the extension (`references/
 4. Click each tile in `selected_tiles` once. What comes next depends on the challenge:
    - **4x4, or 3x3 where clicked tiles keep their picture:** press Verify (or Next / Skip) now. Do not solve the same picture again.
    - **3x3 with "Click verify once there are none left":** clicked tiles fade out and new pictures fade in. Wait until the new pictures are fully shown (about 2 to 3 seconds). Then send only the new tiles, one `--image` per tile, with `--grid 1x1`. Here `selected_tiles` counts the pictures you sent, not the grid positions. Click the matches and repeat for the tiles that change. When `selected_tiles` is empty, press Verify.
-5. After every round, send the verdict for each `job_id` (expected, free): `python3 scripts/solve_recaptcha.py --report JOB_ID --verdict accepted --grid 3x3`. Use the `--grid` value of that solve. `accepted` means the challenge closed or a new round appeared. `rejected` means Google shows an error such as "Please try again".
-6. If a new round with new pictures appears, start again at step 1. If Google shows an error and the old picture with your check marks stays, do not solve it again: press the reload button to get a new challenge, then start again at step 1.
+5. After every round, send the verdict for each `job_id` (expected, free): `python3 scripts/solve_recaptcha.py --report JOB_ID --verdict accepted --grid 3x3`. Use the `--grid` value of that solve. `accepted` means the challenge was passed and closed. `rejected` means it was not: a new round appeared, or Google shows an error such as "Please try again". Pictures that fade in where you clicked are not a new round: report all jobs of that round after you press Verify.
+6. If a new round with new pictures appears, start again at step 1. Google often asks for another round even after a correct answer; that is normal. If Google shows an error and the old picture with your check marks stays, do not solve it again: press the reload button to get a new challenge, then start again at step 1.
 
 ## 3. Other captcha types
 
@@ -64,7 +64,7 @@ Details: https://solvecha.com/docs/captcha-types/recaptcha and `references/api.m
 - Error `16`: out of credit. Tell the user to top up. Do not retry.
 - Error `11`: rate limit. Wait 30 seconds.
 - Error `9`, or no answer in 45 seconds: retry once with a fresh screenshot that shows none of your own clicks.
-- If a challenge is rejected twice in a row, stop and report it. Do not loop.
+- If Google shows an error twice in a row, stop and tell the user. Do not loop. A new round without an error is not a reason to stop.
 
 ## 5. Rules
 
