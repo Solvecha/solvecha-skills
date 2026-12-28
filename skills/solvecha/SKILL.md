@@ -5,7 +5,7 @@ license: MIT
 compatibility: Needs a Solvecha API key in SOLVECHA_API_KEY and network access to api.solvecha.com. Works in Claude Code, Claude Desktop, OpenClaw and Hermes Agent.
 metadata:
   author: solvecha
-  version: "1.2"
+  version: "1.3"
   homepage: https://solvecha.com/docs/ai-agents
 ---
 
@@ -32,13 +32,41 @@ If a browser you control can load extensions, prefer the extension (`references/
 
 **Check-mark rule:** a blue round check mark on a tile means the tile is already selected. Never send a picture that shows your own clicks. Never click a selected tile again: a second click unselects it.
 
-1. Read the instruction text, for example "Select all images with buses". Note the layout: `3x3` or `4x4`.
-2. Take one picture of the grid **before you click anything**. Use the challenge window if you cannot crop to the grid.
+1. Read the instruction from `.rc-imageselect-instructions` inside the challenge iframe and pass it in full, for example "Select all images with buses Click verify once there are none left". Note the layout: `3x3` or `4x4`.
+2. Take one picture of the tile table **before you click anything**. Take an element screenshot of the table, never a cut-out of the page.
+
+   Playwright (Python):
+   ```python
+   challenge = page.frame_locator('iframe[src*="/bframe"]')
+   table = challenge.locator("table.rc-imageselect-table-33, table.rc-imageselect-table-44, table.rc-imageselect-table-42").first
+   table.wait_for()
+   table.locator("td.rc-imageselect-tile img").evaluate_all(
+       "imgs => Promise.all(imgs.map(img => img.complete || new Promise(done => { img.onload = img.onerror = done })))")
+   page.wait_for_timeout(1500)  # the pictures fade in
+   table.screenshot(path="grid.png")
+   task = " ".join(challenge.locator(".rc-imageselect-instructions").inner_text().split())
+   ```
+   Playwright (Node.js):
+   ```js
+   const challenge = page.frameLocator('iframe[src*="/bframe"]');
+   const table = challenge.locator("table.rc-imageselect-table-33, table.rc-imageselect-table-44, table.rc-imageselect-table-42").first();
+   await table.waitFor();
+   await table.locator("td.rc-imageselect-tile img").evaluateAll((imgs) =>
+     Promise.all(imgs.map((img) => img.complete || new Promise((done) => { img.onload = img.onerror = done; }))));
+   await page.waitForTimeout(1500); // the pictures fade in
+   await table.screenshot({ path: "grid.png" });
+   const task = (await challenge.locator(".rc-imageselect-instructions").innerText()).split(/\s+/).join(" ").trim();
+   ```
+   Browser tools without Playwright: scroll the challenge into view first. Then read the position of the iframe on the page and the position of the table inside the iframe (`getBoundingClientRect()`). Add both positions and use that box for the screenshot. If the tool counts in device pixels, multiply the box by `devicePixelRatio`.
+
+   **Look at the picture before you send it.** It must show only the 3x3 or 4x4 tiles: no form, no blue header, no white tile. If it shows anything else, do not send it. Take a new picture.
 3. Solve that picture once:
    ```bash
    python3 scripts/solve_recaptcha.py --task "Select all images with buses" --grid 3x3 --image grid.png
    # or: node scripts/solve_recaptcha.mjs --task "..." --grid 3x3 --image grid.png
    ```
+   The script does not send a PNG with a tile that is still white. Wait 2 to 3 seconds, then take a new picture. Use `--force` only if you looked at the picture and the white tile is a real, loaded picture.
+
    The output is a JSON object with `selected_tiles` (counted from 1, left to right, top to bottom) and a `job_id`.
 4. Click each tile in `selected_tiles` once. What comes next depends on the challenge:
    - **4x4, or 3x3 where clicked tiles keep their picture:** press Verify (or Next / Skip) now. Do not solve the same picture again.
@@ -62,6 +90,7 @@ Details: https://solvecha.com/docs/captcha-types/recaptcha and `references/api.m
 - A successful solve costs one credit: free tier first, then the prepaid balance ($0.10 per 1,000) or the plan quota. Failed solves cost nothing.
 - Error `15`: wrong or missing key. Ask the user.
 - Error `16`: out of credit. Tell the user to top up. Do not retry.
+- Error `10`: the request is wrong. The message names the field and the expected form. Correct that, then send again.
 - Error `11`: rate limit. Wait 30 seconds.
 - Error `9`, or no answer in 45 seconds: retry once with a fresh screenshot that shows none of your own clicks.
 - If Google shows an error twice in a row, stop and tell the user. Do not loop. A new round without an error is not a reason to stop.
